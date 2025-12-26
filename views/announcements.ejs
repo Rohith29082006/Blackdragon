@@ -1,0 +1,19 @@
+<%- include('header') %>
+  <div class="row">
+    <div class="col-md-12">
+      <h2>Announcements</h2>
+      <% if (announcements.length === 0) { %>
+        <p class="text-muted">No announcements yet.</p>
+      <% } %>
+      <% announcements.forEach(function(a){ %>
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title"><%= a.title %></h5>
+            <h6 class="card-subtitle mb-2 text-muted"><%= new Date(a.createdAt).toLocaleString() %></h6>
+            <p class="card-text"><%= a.content %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+<%- include('footer') %>

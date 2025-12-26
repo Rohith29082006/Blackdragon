@@ -1,0 +1,38 @@
+<%- include('header') %>
+  <div class="row">
+    <div class="col-md-12 text-center mb-4">
+      <h1 style="letter-spacing:1px;font-weight:600">Welcome to the Community</h1>
+      <p class="text-muted">A simple place to post announcements and stay connected.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <h3>Latest Announcements</h3>
+      <% if (!announcements || announcements.length === 0) { %>
+        <p class="text-muted">No announcements yet — check back later.</p>
+      <% } else { %>
+        <% announcements.slice(0,5).forEach(function(a){ %>
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title"><%= a.title %></h5>
+              <p class="card-text"><%= a.content %></p>
+              <p class="text-muted small"><%= new Date(a.createdAt).toLocaleString() %></p>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3">
+        <h5>Quick Links</h5>
+        <ul class="list-unstyled">
+          <li><a href="/login" class="text-decoration-none">Login</a></li>
+          <li><a href="/announcements" class="text-decoration-none">All announcements</a></li>
+          <li><a href="/about" class="text-decoration-none">About</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<%- include('footer') %>

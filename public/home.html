@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Community</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <img src="/images/community.svg" alt="Community">
+          <span>Community</span>
+        </a>
+        <nav class="nav">
+          <a href="/announcements">Announcements</a>
+          <a href="/chat">Chat</a>
+          <a href="/about">About</a>
+          <a href="https://discord.gg/vSePzMWwdZ" target="_blank" class="btn btn-secondary">Discord</a>
+          <a href="/login" class="btn btn-primary">Login</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Stay Connected with Your Community</h1>
+      <p>Get the latest announcements and updates delivered instantly to your inbox. Join a thriving community today.</p>
+      <div class="cta-group">
+        <a href="/announcements" class="btn btn-primary">View Announcements</a>
+        <a href="/login" class="btn btn-secondary">Get Started</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="announcements-section">
+    <div class="container">
+      <h2>Latest Updates</h2>
+      <div id="ann-list" class="announcements-grid"></div>
+    </div>
+  </section>
+
+  <section style="background:rgba(102,126,234,0.05);border-top:1px solid rgba(255,255,255,0.1);padding:60px 0;">
+    <div class="container" style="text-align:center;">
+      <h3 style="font-size:32px;margin-bottom:20px;">Join Our Community</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px;margin:40px 0;">
+        <div>
+          <p style="font-size:48px;font-weight:800;color:#667eea;margin-bottom:8px;" id="member-count">0</p>
+          <p style="color:#a0a0a0;">Members & Visitors</p>
+        </div>
+        <div>
+          <a href="https://discord.gg/your-discord-link" target="_blank" class="btn btn-primary" style="display:inline-block;padding:12px 28px;">Join Discord Server</a>
+          <p style="color:#707070;margin-top:12px;font-size:13px;">Connect with our community</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/js/app.js"></script>
+  <script>
+    async function loadMemberCount() {
+      try {
+        const res = await fetch('/api/members');
+        const data = await res.json();
+        document.getElementById('member-count').textContent = data.count || 0;
+      } catch (e) {
+        console.error('Error loading member count:', e);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', loadMemberCount);
+  </script>
+</body>
+</html>

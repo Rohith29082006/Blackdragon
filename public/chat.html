@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Chat - Blackdragon</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .chat-container { display: flex; flex-direction: column; height: 100vh; background: linear-gradient(135deg, #0f0f0f, #1a1a2e); }
+    .chat-header { background: rgba(102, 126, 234, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding: 20px; text-align: center; }
+    .chat-header h1 { color: #667eea; margin: 0; font-size: 28px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 20px; }
+    .message { background: rgba(255, 255, 255, 0.05); border-left: 3px solid #667eea; padding: 12px 16px; margin-bottom: 12px; border-radius: 6px; }
+    .message .user { color: #667eea; font-weight: 600; font-size: 13px; }
+    .message .text { color: #ddd; margin-top: 6px; word-wrap: break-word; }
+    .message .time { color: #707070; font-size: 12px; margin-top: 6px; }
+    .chat-input-area { background: rgba(0, 0, 0, 0.3); border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 16px; }
+    .chat-input-form { display: flex; gap: 8px; }
+    .chat-input-form input { flex: 1; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: #fff; font-size: 14px; }
+    .chat-input-form input::placeholder { color: #707070; }
+    .chat-input-form button { padding: 12px 24px; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s; }
+    .chat-input-form button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3); }
+    .empty-state { text-align: center; color: #707070; padding: 40px 20px; }
+    .user-info { text-align: right; padding: 16px 20px 0; color: #707070; font-size: 13px; }
+    .user-info a { color: #667eea; text-decoration: none; cursor: pointer; }
+    .user-info a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav style="background:rgba(102,126,234,0.1);border-bottom:1px solid rgba(255,255,255,0.1);padding:0 20px;">
+    <div style="max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;height:60px;">
+      <a href="/" style="color:#667eea;text-decoration:none;font-weight:600;font-size:18px;">Blackdragon</a>
+      <div style="display:flex;gap:24px;align-items:center;">
+        <a href="/" style="color:#ddd;text-decoration:none;transition:color 0.3s;">Home</a>
+        <a href="/about" style="color:#ddd;text-decoration:none;transition:color 0.3s;">About</a>
+        <a href="/chat" style="color:#667eea;text-decoration:none;font-weight:600;">Chat</a>
+        <a href="/announcements" style="color:#ddd;text-decoration:none;transition:color 0.3s;">Announcements</a>
+        <a href="/profile" style="color:#ddd;text-decoration:none;transition:color 0.3s;">Profile</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <h1>💬 Community Chat</h1>
+      <p style="color:#999;margin:8px 0 0;font-size:14px;">Connect with community members</p>
+    </div>
+
+    <div class="user-info" id="user-info"></div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="empty-state">Loading messages...</div>
+    </div>
+
+    <div class="chat-input-area">
+      <form class="chat-input-form" id="chat-form">
+        <input id="chat-input" type="text" placeholder="Type your message..." required>
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Load current user
+    async function loadUser() {
+      const res = await fetch('/api/user');
+      const data = await res.json();
+      const userEl = document.getElementById('user-info');
+      if (data.user) {
+        userEl.innerHTML = `Logged in as: <strong>${escapeHtml(data.user.name)}</strong> | <a onclick="logout()">Logout</a>`;
+      } else {
+        userEl.innerHTML = `<a href="/login">Login</a> for better experience`;
+      }
+    }
+
+    // Load chat messages
+    async function loadChat() {
+      const res = await fetch('/api/chat');
+      const messages = await res.json();
+      const el = document.getElementById('chat-messages');
+      
+      if (messages.length === 0) {
+        el.innerHTML = '<div class="empty-state">No messages yet. Be the first to say hello! 👋</div>';
+      } else {
+        el.innerHTML = messages.map(m => `
+          <div class="message">
+            <div class="user">${escapeHtml(m.user)}</div>
+            <div class="text">${escapeHtml(m.message)}</div>
+            <div class="time">${formatDate(m.timestamp)}</div>
+          </div>
+        `).join('');
+        el.scrollTop = el.scrollHeight;
+      }
+    }
+
+    // Submit message
+    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      if (!message) return;
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          input.value = '';
+          loadChat();
+        } else if (res.status === 403) {
+          alert('Please login to post messages');
+          window.location.href = '/login';
+        } else {
+          alert('Error: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Failed to send message');
+      }
+    });
+
+    function logout() {
+      fetch('/logout').then(() => window.location.href = '/login');
+    }
+
+    // Auto-refresh chat every 3 seconds
+    loadUser();
+    loadChat();
+    setInterval(loadChat, 3000);
+  </script>
+</body>
+</html>

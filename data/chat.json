@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1766764640910",
+    "user": "admin",
+    "message": "hi",
+    "timestamp": "2025-12-26T15:57:20.910Z"
+  },
+  {
+    "id": "1766764804489",
+    "user": "guest",
+    "message": "hi",
+    "timestamp": "2025-12-26T16:00:04.489Z"
+  },
+  {
+    "id": "1766764831038",
+    "user": "rohithk2989@gmail.com",
+    "message": "hi",
+    "timestamp": "2025-12-26T16:00:31.038Z"
+  },
+  {
+    "id": "1766764842726",
+    "user": "guest",
+    "message": "Test message from public",
+    "timestamp": "2025-12-26T16:00:42.726Z"
+  }
+]
